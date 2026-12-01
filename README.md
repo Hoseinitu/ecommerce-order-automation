@@ -108,7 +108,18 @@ Inventory Concurrency: Advanced handling of simultaneous stock updates is not im
 
 Repository Structure
 
-ecommerce-order-automation/ │ ├── README.md ├── workflows/ │ ├── 01-order-registration.json │ ├── 02-order-payment-timeout.json │ └── 03-order-fulfillment.json │ ├── screenshots/ │ ├── workflow-01.png │ ├── workflow-02.png │ ├── workflow-03.png │ └── data-tables.png │ └── docs/ └── project-description.md 
+ecommerce-order-automation/
+├── README.md
+├── workflows/
+│   ├── 01-order-registration.json
+│   ├── 02-order-payment-timeout.json
+│   └── 03-order-fulfillment.json
+└── screenshots/
+    ├── workflow-01.png
+    ├── workflow-02.png
+    ├── workflow-03.png
+    ├── orders-table.png
+    └── payments-table.png
 
 Future Improvements
 
