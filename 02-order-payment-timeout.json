@@ -1,0 +1,619 @@
+{
+  "name": "02 - Order Payment Timeout",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "32842efe-ccb0-4a4f-86af-e7252a99cd99",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "99e31f52-5b6c-4507-86af-544dbb0f9ecc",
+              "leftValue": "={{ $now.toMillis() }}",
+              "rightValue": "={{ DateTime.fromISO($json.reservationExpiresAt).toMillis() }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "71631a33-30ef-4518-a6e4-426f2d5921c6",
+      "name": "Payment Timeout?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "soduMcHOAUcD1PxK",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/soduMcHOAUcD1PxK"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "orderid",
+              "keyValue": "={{ $json.orderid }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "orderStatus": "Expired"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "orderid",
+              "displayName": "orderid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerid",
+              "displayName": "customerid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "shippingAddress",
+              "displayName": "shippingAddress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "totalAmount",
+              "displayName": "totalAmount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "orderStatus",
+              "displayName": "orderStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "orderDate",
+              "displayName": "orderDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reservationExpiresAt",
+              "displayName": "reservationExpiresAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "trackingCode",
+              "displayName": "trackingCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "shippingEmailPrepared",
+              "displayName": "shippingEmailPrepared",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        -80
+      ],
+      "id": "6dd4dcab-797c-432c-9714-0115fd26bdc5",
+      "name": "Update Expired Order"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "zVGdnT4mAZIfaDbc",
+          "mode": "list",
+          "cachedResultName": "OrderItems",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/zVGdnT4mAZIfaDbc"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "orderid",
+              "keyValue": "={{ $('Payment Timeout?').first().json.orderid }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1072,
+        -80
+      ],
+      "id": "cc9b2cd2-3cd6-4e11-9759-058516270c3f",
+      "name": "Get Expired Order Items"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "soduMcHOAUcD1PxK",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/soduMcHOAUcD1PxK"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "orderStatus",
+              "keyValue": "Pending Payment"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "13f56d86-a29f-4f95-ae25-8063c59ed315",
+      "name": "Get Orders"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Wtuy2k2KviTHZt52",
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/Wtuy2k2KviTHZt52"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "productid",
+              "keyValue": "={{ $json.productid }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        -80
+      ],
+      "id": "705d7257-441a-4dab-955f-ef3eba0db5b1",
+      "name": "Get Order Items"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Wtuy2k2KviTHZt52",
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/Wtuy2k2KviTHZt52"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "productid",
+              "keyValue": "={{ $json.productid }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "stock": "={{ Number($('Get Order Items').first().json.stock) + Number($('Get Expired Order Items').first().json.quantity) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "productName",
+              "displayName": "productName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "stock",
+              "displayName": "stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "productid",
+              "displayName": "productid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "isActive",
+              "displayName": "isActive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        -80
+      ],
+      "id": "b4d28961-b5b1-4ae4-bc72-e797f50edb82",
+      "name": "Update For Stock Restore"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6HHYQWm6ldw4tW1z",
+          "mode": "list",
+          "cachedResultName": "Payments",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/6HHYQWm6ldw4tW1z"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "orderid",
+              "keyValue": "={{ $('Update Expired Order').item.json.orderid }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1600,
+        -80
+      ],
+      "id": "29e95278-c2b8-42c1-84ed-d62e33988b99",
+      "name": "Get Expired Order Payment"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6HHYQWm6ldw4tW1z",
+          "mode": "list",
+          "cachedResultName": "Payments",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/6HHYQWm6ldw4tW1z"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "paymentid",
+              "keyValue": "={{ $json.paymentid }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "paymentStatus": "Expired"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "paymentid",
+              "displayName": "paymentid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "orderid",
+              "displayName": "orderid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paymentStatus",
+              "displayName": "paymentStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paymentMethod",
+              "displayName": "paymentMethod",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "trackingCode",
+              "displayName": "trackingCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paymentDate",
+              "displayName": "paymentDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        -80
+      ],
+      "id": "63aa2bd6-ccad-40ec-a42e-202f5a45f61c",
+      "name": "Update Expired Order Payment"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payment Timeout?": {
+      "main": [
+        [
+          {
+            "node": "Update Expired Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Expired Order": {
+      "main": [
+        [
+          {
+            "node": "Get Expired Order Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Orders": {
+      "main": [
+        [
+          {
+            "node": "Payment Timeout?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Expired Order Items": {
+      "main": [
+        [
+          {
+            "node": "Get Order Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Order Items": {
+      "main": [
+        [
+          {
+            "node": "Update For Stock Restore",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update For Stock Restore": {
+      "main": [
+        [
+          {
+            "node": "Get Expired Order Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Expired Order Payment": {
+      "main": [
+        [
+          {
+            "node": "Update Expired Order Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Expired Order Payment": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c0aceaa5-1adf-49d2-ade1-dc92feacc566",
+  "meta": {
+    "instanceId": "ea14c1875db6800390f837088aa322cf5ae66a3347aa0e3fe68e4ef29d4cbfa7"
+  },
+  "nodeGroups": [],
+  "id": "6GMuIywjEzwFfkCk",
+  "tags": []
+}

@@ -1,0 +1,1440 @@
+{
+  "name": "01 - Order Registration",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "New Order Registration",
+        "formDescription": "Please complete the form to place your order.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Customer ID",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Product ID",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "quantity",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Shipping Address",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        -160
+      ],
+      "id": "d1571d32-56eb-488e-9b7e-2950db96d00a",
+      "name": "Order Form - Customer Input",
+      "webhookId": "e417c9df-65ef-4b93-b20c-fe3a9696017e"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "qkawMxzYfVVSAi5S",
+          "mode": "list",
+          "cachedResultName": "Customers",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/qkawMxzYfVVSAi5S"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customerid",
+              "keyValue": "={{ $json[\"Customer ID\"] }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        -160
+      ],
+      "id": "60c0e5df-6969-426e-a147-4165bc935e82",
+      "name": "Check Customer",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5ea3e5c3-58a3-42d2-9588-ab07c969c56e",
+              "leftValue": "={{ $json.customerid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        -160
+      ],
+      "id": "e0ff875e-3b20-4a2e-9450-9068b4e4fb3e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Order Registration Failed",
+        "completionMessage": "Customer ID not found.\nPlease check your information and try again.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        672,
+        -64
+      ],
+      "id": "a2f9e0d2-8994-4c9b-92c3-19a4507e39b7",
+      "name": "Form",
+      "webhookId": "fbffc691-1b9b-4bfb-ad35-3fa986dd8364"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Wtuy2k2KviTHZt52",
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/Wtuy2k2KviTHZt52"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "productid",
+              "keyValue": "={{ $('Order Form - Customer Input').first().json[\"Product ID\"] }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        -256
+      ],
+      "id": "c908a22e-32c1-4460-a87a-41f620888253",
+      "name": "Check Product"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "dc928b71-e7f7-49ef-b36a-f6ddee6943c2",
+              "leftValue": "={{ $json.productid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "1b2b147c-227c-4005-9f6c-a57ac30a7ccc",
+              "leftValue": "={{ $json.isActive }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -256
+      ],
+      "id": "4cd294ab-51e0-47d3-a79c-20d526b7b22b",
+      "name": "Product Valid?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "fea24ca3-a6c8-4c17-a4f1-45f17895cba2",
+              "leftValue": "={{ $json.stock }}",
+              "rightValue": "={{ $('Order Form - Customer Input').first().json[\"quantity\"] }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        -256
+      ],
+      "id": "679d265f-8b41-4369-9e15-0bd47abf6fad",
+      "name": "Stock Available?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const product = $('Check Product').first().json;\n\nconst quantity = $('Order Form - Customer Input').first().json[\"quantity\"];\n\nconst totalAmount = Number(product.price) * quantity;\n\nreturn [\n  {\n    json: {\n      productid: product.productid,\n      quantity: quantity,\n      unitPrice: Number(product.price),\n      totalAmount: totalAmount\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        -256
+      ],
+      "id": "8266e389-2774-45f8-b73c-976e11c50eee",
+      "name": "Calculate Order Total"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "soduMcHOAUcD1PxK",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/soduMcHOAUcD1PxK"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "orderid": "={{ 'ORD-' + Math.random().toString(36).slice(2, 6).toUpperCase() }}",
+            "customerid": "={{ $('Order Form - Customer Input').first().json[\"Customer ID\"] }}",
+            "shippingAddress": "={{ $('Order Form - Customer Input').first().json[\"Shipping Address\"] }}",
+            "totalAmount": "={{ $json.totalAmount }}",
+            "orderStatus": "Pending Payment",
+            "orderDate": "={{ $now.toISO() }}",
+            "reservationExpiresAt": "={{ $now.plus({ minutes: 15 }).toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "orderid",
+              "displayName": "orderid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerid",
+              "displayName": "customerid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "shippingAddress",
+              "displayName": "shippingAddress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "totalAmount",
+              "displayName": "totalAmount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "orderStatus",
+              "displayName": "orderStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "orderDate",
+              "displayName": "orderDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reservationExpiresAt",
+              "displayName": "reservationExpiresAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "trackingCode",
+              "displayName": "trackingCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "shippingEmailPrepared",
+              "displayName": "shippingEmailPrepared",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        -256
+      ],
+      "id": "2670c61d-9199-4153-8ea2-b7a4a4e3bc27",
+      "name": "Create Order"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "zVGdnT4mAZIfaDbc",
+          "mode": "list",
+          "cachedResultName": "OrderItems",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/zVGdnT4mAZIfaDbc"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "orderitemid": "=",
+            "orderid": "={{ $json.orderid }}",
+            "productid": "={{ $('Order Form - Customer Input').first().json[\"Product ID\"] }}",
+            "quantity": "={{ $('Order Form - Customer Input').first().json.quantity }}",
+            "unitPrice": "={{ $('Calculate Order Total').first().json.unitPrice }}",
+            "subtotal": "={{ $('Calculate Order Total').first().json.totalAmount }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "orderitemid",
+              "displayName": "orderitemid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "orderid",
+              "displayName": "orderid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "productid",
+              "displayName": "productid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "unitPrice",
+              "displayName": "unitPrice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        -256
+      ],
+      "id": "6d877ece-1868-4ecf-978f-6acaf8d17507",
+      "name": "Create Order Item"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Wtuy2k2KviTHZt52",
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/Wtuy2k2KviTHZt52"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "productid",
+              "keyValue": "={{ $json.productid }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "stock": "={{ Number($('Check Product').first().json.stock) - Number($('Order Form - Customer Input').first().json.quantity) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "productName",
+              "displayName": "productName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "stock",
+              "displayName": "stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "productid",
+              "displayName": "productid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "isActive",
+              "displayName": "isActive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        -256
+      ],
+      "id": "46cb6ae0-ee25-47a3-8735-33bac8736db5",
+      "name": "Update Product Stock"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "6HHYQWm6ldw4tW1z",
+          "mode": "list",
+          "cachedResultName": "Payments",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/6HHYQWm6ldw4tW1z"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "paymentid": "={{ 'PAY-' + $now.toMillis() }}",
+            "orderid": "={{ $('Create Order').first().json.orderid }}",
+            "amount": "={{ $('Calculate Order Total').first().json.totalAmount }}",
+            "paymentDate": "={{ $now.toISO() }}",
+            "paymentStatus": "Pending",
+            "paymentMethod": "Online"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "paymentid",
+              "displayName": "paymentid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "orderid",
+              "displayName": "orderid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paymentStatus",
+              "displayName": "paymentStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paymentMethod",
+              "displayName": "paymentMethod",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "trackingCode",
+              "displayName": "trackingCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paymentDate",
+              "displayName": "paymentDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        -256
+      ],
+      "id": "5f55d73f-dde3-47a7-a4f0-d4fb6c14cfc5",
+      "name": "Payments"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d98431d8-f0cc-4315-999a-61c954639abb",
+              "name": "paymentResult",
+              "value": "Success",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2464,
+        -256
+      ],
+      "id": "088381a9-8e9e-44db-8c83-b9a694093766",
+      "name": "Set Payment Result"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "02382103-9c3d-43c8-8274-659aa5173164",
+              "leftValue": "={{ $json.paymentResult }}",
+              "rightValue": "Success",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2688,
+        -256
+      ],
+      "id": "414d8e5e-14bb-4672-ab07-39e7bd87de1d",
+      "name": "Payment Successful?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "soduMcHOAUcD1PxK",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/soduMcHOAUcD1PxK"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "orderid",
+              "keyValue": "={{ $('Create Order').first().json.orderid }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "orderStatus": "Paid"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "orderid",
+              "displayName": "orderid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customerid",
+              "displayName": "customerid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "shippingAddress",
+              "displayName": "shippingAddress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "totalAmount",
+              "displayName": "totalAmount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "orderStatus",
+              "displayName": "orderStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "orderDate",
+              "displayName": "orderDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reservationExpiresAt",
+              "displayName": "reservationExpiresAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2912,
+        -352
+      ],
+      "id": "d2eea9fc-b923-4a8a-95e2-69ec61739c2a",
+      "name": "Update Order Status"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6HHYQWm6ldw4tW1z",
+          "mode": "list",
+          "cachedResultName": "Payments",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/6HHYQWm6ldw4tW1z"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "orderid",
+              "keyValue": "={{ $('Create Order').first().json.orderid }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "orderid": "={{ $('Create Order').first().json.orderid }}",
+            "paymentStatus": "Paid"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "paymentid",
+              "displayName": "paymentid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "orderid",
+              "displayName": "orderid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paymentStatus",
+              "displayName": "paymentStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paymentMethod",
+              "displayName": "paymentMethod",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "trackingCode",
+              "displayName": "trackingCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paymentDate",
+              "displayName": "paymentDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3136,
+        -352
+      ],
+      "id": "f0f9b4f6-7345-40dd-9558-ce6bc3ae8be1",
+      "name": "Update Payment Status"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6HHYQWm6ldw4tW1z",
+          "mode": "list",
+          "cachedResultName": "Payments",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/6HHYQWm6ldw4tW1z"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "paymentid",
+              "keyValue": "={{ $('Payments').first().json.paymentid }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "paymentStatus": "Failed"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "paymentid",
+              "displayName": "paymentid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "orderid",
+              "displayName": "orderid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paymentStatus",
+              "displayName": "paymentStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paymentMethod",
+              "displayName": "paymentMethod",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "trackingCode",
+              "displayName": "trackingCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paymentDate",
+              "displayName": "paymentDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2912,
+        -160
+      ],
+      "id": "6e9373a1-bdfb-4f25-a0f6-da07023f27df",
+      "name": "Update Failed Payment Status"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "zVGdnT4mAZIfaDbc",
+          "mode": "list",
+          "cachedResultName": "OrderItems",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/zVGdnT4mAZIfaDbc"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "orderid",
+              "keyValue": "={{ $('Create Order').first().json.orderid }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3136,
+        -160
+      ],
+      "id": "f598d51a-4f13-40f9-a20e-51525f128436",
+      "name": "Get Failed Order Item"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Wtuy2k2KviTHZt52",
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/Wtuy2k2KviTHZt52"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "productid",
+              "keyValue": "={{ $('Get Failed Order Item').first().json.productid }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3360,
+        -160
+      ],
+      "id": "04da389b-1446-4348-9e93-bd14e4e3ffe9",
+      "name": "Get Product For Stock Restore"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Wtuy2k2KviTHZt52",
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "/projects/qZFL44Xa3P7jrN3O/datatables/Wtuy2k2KviTHZt52"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "productid",
+              "keyValue": "={{ $('Get Product For Stock Restore').first().json.productid }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "productid": "={{ $('Get Failed Order Item').first().json.productid }}",
+            "stock": "={{ Number($('Get Product For Stock Restore').first().json.stock) + Number($('Get Failed Order Item').first().json.quantity) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "productName",
+              "displayName": "productName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "stock",
+              "displayName": "stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "productid",
+              "displayName": "productid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "isActive",
+              "displayName": "isActive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3584,
+        -160
+      ],
+      "id": "2b73b10d-ba90-493d-8c2c-c3779b77da65",
+      "name": "Restore Product Stock"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Order Form - Customer Input": {
+      "main": [
+        [
+          {
+            "node": "Check Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Customer": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Check Product",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Product": {
+      "main": [
+        [
+          {
+            "node": "Product Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product Valid?": {
+      "main": [
+        [
+          {
+            "node": "Stock Available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stock Available?": {
+      "main": [
+        [
+          {
+            "node": "Calculate Order Total",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Order Total": {
+      "main": [
+        [
+          {
+            "node": "Create Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Order": {
+      "main": [
+        [
+          {
+            "node": "Create Order Item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Order Item": {
+      "main": [
+        [
+          {
+            "node": "Update Product Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Product Stock": {
+      "main": [
+        [
+          {
+            "node": "Payments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payments": {
+      "main": [
+        [
+          {
+            "node": "Set Payment Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Payment Result": {
+      "main": [
+        [
+          {
+            "node": "Payment Successful?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payment Successful?": {
+      "main": [
+        [
+          {
+            "node": "Update Order Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Failed Payment Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Payment Status": {
+      "main": [
+        []
+      ]
+    },
+    "Update Order Status": {
+      "main": [
+        [
+          {
+            "node": "Update Payment Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Failed Payment Status": {
+      "main": [
+        [
+          {
+            "node": "Get Failed Order Item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Failed Order Item": {
+      "main": [
+        [
+          {
+            "node": "Get Product For Stock Restore",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Product For Stock Restore": {
+      "main": [
+        [
+          {
+            "node": "Restore Product Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "215c2b3e-a5a8-4b8c-b7f6-fb27259a5cf7",
+  "meta": {
+    "instanceId": "ea14c1875db6800390f837088aa322cf5ae66a3347aa0e3fe68e4ef29d4cbfa7"
+  },
+  "nodeGroups": [],
+  "id": "pH09yjKiYfSOGe3b",
+  "tags": []
+}
